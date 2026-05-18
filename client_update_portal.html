@@ -436,10 +436,12 @@
                     <h4 style="margin-bottom: 1rem;">Set New Deadline Target</h4>
                     <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Please let us know when we can expect this content so we can update our deployment timeline.</p>
                     
-                    <div class="input-group">
-                        <input type="date" id="deadline-input">
-                        <button class="btn btn-secondary" onclick="submitDeadline()">Confirm Date</button>
-                    </div>
+                    <form action="https://formspree.io/f/xjgzvekk" method="POST" id="deadline-form" onsubmit="submitDeadline(event)">
+                        <div class="input-group">
+                            <input type="date" id="deadline-input" name="Product_Categories_Deadline" required>
+                            <button type="submit" class="btn btn-secondary">Confirm Date</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </section>
@@ -528,21 +530,39 @@
             document.getElementById(sectionId).classList.add('active');
         }
 
-        // Mock Submission function
-        function submitDeadline() {
+        // Formspree Submission function
+        function submitDeadline(event) {
+            event.preventDefault();
+            const form = document.getElementById('deadline-form');
             const dateInput = document.getElementById('deadline-input').value;
+            
             if(!dateInput) {
                 alert('Please select a date first.');
                 return;
             }
-            
-            const toast = document.getElementById('toast');
-            toast.textContent = `Deadline set for ${dateInput}. We have been notified!`;
-            toast.classList.add('show');
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
+
+            fetch(form.action, {
+                method: form.method,
+                body: new FormData(form),
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    const toast = document.getElementById('toast');
+                    toast.textContent = `Deadline set for ${dateInput}. We have been notified!`;
+                    toast.classList.add('show');
+                    
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                    }, 3000);
+                    form.reset();
+                } else {
+                    alert("Oops! There was a problem submitting your date.");
+                }
+            }).catch(error => {
+                alert("Oops! There was a problem submitting your date.");
+            });
         }
     </script>
 </body>
